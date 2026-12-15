@@ -362,7 +362,7 @@ body.pw-on .modal{padding-bottom:92px}body.pw-on .modal-card{max-height:calc(100
         <div class="chbar" aria-hidden="true"><i id="chBar"></i></div>
         <p class="target" id="target">성경을 준비하고 있어요…</p>
         <label class="sr" for="typing">따라 쓰는 칸</label>
-        <textarea id="typing" class="ruled" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="위 말씀을 보면서 여기에 따라 써 보세요"></textarea>
+        <textarea id="typing" class="ruled" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="위 말씀을 보면서 여기에 따라 써 보세요 (한/영 상관없이 한글로 써집니다)"></textarea>
         <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="verse-nav">
           <button id="btnPrevV">◀ 이전 절</button>
@@ -449,7 +449,7 @@ body.pw-on .modal{padding-bottom:92px}body.pw-on .modal-card{max-height:calc(100
     <a href="https://www.youtube.com/@%EB%A7%88%EC%9D%B4%EB%B0%94%EC%9D%B4%EB%B8%94365" target="_blank" rel="noopener" style="font-weight:700">📺 사용법 영상 · 유튜브 마이바이블365</a><br>
     <span class="credit">오직 하나님께 영광 · 섬김이 김명구 집사</span><br>
     <!-- 버전: 작은 고침 V1.1·V1.2…, 큰 기능 V2.0. 고칠 때마다 날짜도 함께 (2026-10-12부터) -->
-    <span style="font-size:13px" id="appVer">성경필사노트 V1.2 · 2026.11.07</span>
+    <span style="font-size:13px" id="appVer">성경필사노트 V1.3 · 2026.12.15</span>
   </footer>
 </div>
 
@@ -1527,7 +1527,7 @@ async function printForShop(){
 const BACKUP_FOLDER='성경필사 백업';
 const canFolder=()=>'showDirectoryPicker' in window&&Store.mode==='idb';
 const rawKey=(id,k)=>id?`@${id}:${k}`:k;
-function backupJson(id=Store.uid){const data={};for(const raw of Store.userKeys(id))data[Store.logical(raw)]=Store.mem.get(raw);return JSON.stringify({app:'goldsun-bible-note',version:9,appVer:'V1.2',person:userName(id),created:new Date().toISOString(),data})}
+function backupJson(id=Store.uid){const data={};for(const raw of Store.userKeys(id))data[Store.logical(raw)]=Store.mem.get(raw);return JSON.stringify({app:'goldsun-bible-note',version:9,appVer:'V1.3',person:userName(id),created:new Date().toISOString(),data})}
 const backupName=(id=Store.uid)=>{const n=baseName(Store.mem.get(rawKey(id,'sign'))||'').replace(/[\\/:*?"<>|\s]/g,'');return `성경필사_백업_${n?n+'_':''}${today()}.json`};
 async function getBackupDir(ask){
   const h=Store.get('backupDir',null);
@@ -1985,6 +1985,93 @@ boot();
   document.addEventListener('compositionstart',e=>{if(isWriteBox(e.target))hide()},true);
   document.getElementById('engTipX').onclick=()=>{hide();quietUntil=Date.now()+60000;
     const a=document.activeElement;if(!isWriteBox(a)){const t=document.getElementById('typing');if(t&&t.offsetParent)t.focus()}};
+})();
+</script>
+<!-- 2026-12-15 V1.3: 영어 상태로 쳐도 한글로 (집사님 요청). 한/영 키를 몰라도 되도록, 필사 칸에서 영어 상태로 누른 글쇠를
+     자판 자리대로 한글 자모로 바꿔 실제 입력기처럼 모아 넣음. 한글 입력기가 켜져 있으면 손대지 않음.
+     감사일기·이름·검색 칸은 영어를 써도 되므로 제외. V1.2 영어 안내는 붙여 넣기·휴대폰 화면 자판처럼 바꿀 수 없는 경우를 위해 그대로 둠 -->
+<script>
+/* ---------- 한/영 상관없이 한글로: 영어 상태로 쳐도 자판 자리대로 한글을 모아 넣음 ----------
+   필사 칸(한 절씩 쓰는 칸, 집중 필사 칸)에만 적용. 한글 입력기가 켜져 있으면 손대지 않음. */
+(function(){
+  const KM={KeyQ:['ㅂ','ㅃ'],KeyW:['ㅈ','ㅉ'],KeyE:['ㄷ','ㄸ'],KeyR:['ㄱ','ㄲ'],KeyT:['ㅅ','ㅆ'],KeyY:['ㅛ'],KeyU:['ㅕ'],KeyI:['ㅑ'],KeyO:['ㅐ','ㅒ'],KeyP:['ㅔ','ㅖ'],
+    KeyA:['ㅁ'],KeyS:['ㄴ'],KeyD:['ㅇ'],KeyF:['ㄹ'],KeyG:['ㅎ'],KeyH:['ㅗ'],KeyJ:['ㅓ'],KeyK:['ㅏ'],KeyL:['ㅣ'],
+    KeyZ:['ㅋ'],KeyX:['ㅌ'],KeyC:['ㅊ'],KeyV:['ㅍ'],KeyB:['ㅠ'],KeyN:['ㅜ'],KeyM:['ㅡ']};
+  const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  const JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const VJ={'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'};
+  const TJ={'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'};
+  const TS={};for(const[k,v]of Object.entries(TJ))TS[v]=[k[0],k[1]];
+  const isV=j=>JUNG.includes(j);
+  /* 자모 차례를 실제 입력기처럼 글자로 모음 */
+  function compose(js){
+    let out='',c='',v='',t='';
+    const flush=()=>{if(c&&v)out+=String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+JUNG.indexOf(v))*28+JONG.indexOf(t));else out+=c+v;c=v=t=''};
+    for(const j of js){
+      if(isV(j)){
+        if(t){let mv;if(TS[t]){mv=TS[t][1];t=TS[t][0]}else{mv=t;t=''}flush();c=mv;v=j}
+        else if(c&&!v)v=j;
+        else if(v&&VJ[v+j])v=VJ[v+j];
+        else{flush();v=j}
+      }else{
+        if(c&&v&&!t&&JONG.includes(j))t=j;
+        else if(t&&TJ[t+j])t=TJ[t+j];
+        else{flush();c=j}
+      }
+    }
+    flush();return out;
+  }
+  const isNote=el=>el&&el.tagName==='TEXTAREA'&&(el.id==='typing'||el.classList.contains('rin'));
+  let st=null; // {el,start,js,len}
+  const fire=(el,type)=>{try{el.dispatchEvent(type==='input'?new InputEvent('input',{bubbles:true,isComposing:true,inputType:'insertCompositionText'}):new CompositionEvent(type,{bubbles:true}))}catch(e){}};
+  function put(el,start,oldLen,str){
+    const v=el.value;el.value=v.slice(0,start)+str+v.slice(start+oldLen);
+    const p=start+str.length;el.setSelectionRange(p,p);
+  }
+  /* 지금 만드는 글자를 확정 (입력기의 '조합 끝'과 같음) */
+  function commit(){if(!st)return;const el=st.el;st=null;fire(el,'compositionend')}
+  function render(){
+    const el=st.el,full=compose(st.js);
+    // 앞 글자가 완성되면 확정하고, 마지막 한 글자만 조합 중으로 둠
+    let k=0;
+    if(full.length>1){for(k=1;k<st.js.length;k++){const a=compose(st.js.slice(0,k)),b=compose(st.js.slice(k));if(a+b===full&&b.length===1)break}}
+    if(k>0&&full.length>1){
+      const done=compose(st.js.slice(0,k)),rest=compose(st.js.slice(k));
+      put(el,st.start,st.len,done+rest);
+      fire(el,'compositionend');
+      st={el,start:st.start+done.length,js:st.js.slice(k),len:rest.length};
+      fire(el,'compositionstart');fire(el,'input');
+      return;
+    }
+    put(el,st.start,st.len,full);st.len=full.length;fire(el,'input');
+  }
+  document.addEventListener('keydown',e=>{
+    const el=e.target;
+    if(['Shift','CapsLock','Control','Alt','Meta','HangulMode','Hangul','Lang1','HanjaMode'].includes(e.key))return; // 윗글쇠만 누를 때는 조합을 끊지 않음
+    if(!isNote(el)){commit();return}
+    if(e.isComposing||e.keyCode===229||e.key==='Process'){commit();return} // 한글 입력기가 켜져 있음: 그대로 둠
+    if(e.ctrlKey||e.metaKey||e.altKey||el.readOnly){commit();return}
+    if(st&&(st.el!==el||el.selectionStart!==st.start+st.len||el.selectionEnd!==el.selectionStart))st=null;
+    const m=KM[e.code];
+    if(m){
+      e.preventDefault();
+      const j=e.shiftKey&&m[1]?m[1]:m[0]; // Caps Lock은 무시하고 윗글쇠(Shift)만 봄
+      if(!st){
+        const a=el.selectionStart,b=el.selectionEnd;
+        if(b>a)put(el,a,b-a,'');
+        st={el,start:a,js:[],len:0};fire(el,'compositionstart');
+      }
+      st.js.push(j);render();return;
+    }
+    if(e.key==='Backspace'&&st){
+      e.preventDefault();st.js.pop();
+      if(!st.js.length){put(st.el,st.start,st.len,'');const x=st.el;st=null;fire(x,'input');fire(x,'compositionend');return}
+      render();return;
+    }
+    commit(); // 띄어쓰기·Enter·부호·방향키 등: 글자를 확정하고 원래대로 처리
+  },true);
+  document.addEventListener('mousedown',()=>commit(),true);
+  document.addEventListener('focusout',e=>{if(st&&e.target===st.el)commit()},true);
 })();
 </script>
 </body>
