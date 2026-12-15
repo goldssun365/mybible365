@@ -449,7 +449,7 @@ body.pw-on .modal{padding-bottom:92px}body.pw-on .modal-card{max-height:calc(100
     <a href="https://www.youtube.com/@%EB%A7%88%EC%9D%B4%EB%B0%94%EC%9D%B4%EB%B8%94365" target="_blank" rel="noopener" style="font-weight:700">📺 사용법 영상 · 유튜브 마이바이블365</a><br>
     <span class="credit">오직 하나님께 영광 · 섬김이 김명구 집사</span><br>
     <!-- 버전: 작은 고침 V1.1·V1.2…, 큰 기능 V2.0. 고칠 때마다 날짜도 함께 (2026-10-12부터) -->
-    <span style="font-size:13px" id="appVer">성경필사노트 V1.3 · 2026.12.15</span>
+    <span style="font-size:13px" id="appVer">성경필사노트 V1.4 · 2026.12.15</span>
   </footer>
 </div>
 
@@ -764,6 +764,8 @@ function loadVerse(){
   $('chBar').style.width=(w/n*100)+'%';
   const e=chGet(cur.b,cur.c).v[cur.v];
   typing.value=e?e.t:'';
+  /* V1.4: 칸 안의 안내 글은 처음 한 절을 쓰기 전에만 보여 줌 (줄 칸과 겹쳐 눈이 어지럽다는 말씀) */
+  typing.placeholder=totalVerses()?'':'위 말씀을 보면서 여기에 따라 써 보세요 (한/영 상관없이 한글로 써집니다)';
   locked=false;typing.readOnly=false;$('btnAccept').hidden=true;
   if(e&&e.w&&e.ok){$('target').innerHTML=paint(T,tMap,Tn.split('').map(()=>'ink'));say('✓ 이미 쓰신 절이에요. ‘다음 절 ▶’로 넘어가세요.','good')}
   else if(e&&e.w){evaluate(true);$('btnAccept').hidden=true;say('✓ 저장해 둔 절이에요. 노란색은 원문과 다르게 쓴 곳입니다.','good')}
@@ -1527,7 +1529,7 @@ async function printForShop(){
 const BACKUP_FOLDER='성경필사 백업';
 const canFolder=()=>'showDirectoryPicker' in window&&Store.mode==='idb';
 const rawKey=(id,k)=>id?`@${id}:${k}`:k;
-function backupJson(id=Store.uid){const data={};for(const raw of Store.userKeys(id))data[Store.logical(raw)]=Store.mem.get(raw);return JSON.stringify({app:'goldsun-bible-note',version:9,appVer:'V1.3',person:userName(id),created:new Date().toISOString(),data})}
+function backupJson(id=Store.uid){const data={};for(const raw of Store.userKeys(id))data[Store.logical(raw)]=Store.mem.get(raw);return JSON.stringify({app:'goldsun-bible-note',version:9,appVer:'V1.4',person:userName(id),created:new Date().toISOString(),data})}
 const backupName=(id=Store.uid)=>{const n=baseName(Store.mem.get(rawKey(id,'sign'))||'').replace(/[\\/:*?"<>|\s]/g,'');return `성경필사_백업_${n?n+'_':''}${today()}.json`};
 async function getBackupDir(ask){
   const h=Store.get('backupDir',null);
